@@ -27,6 +27,10 @@
 <link rel="stylesheet" href="assets/style.css">
 <!-- Case mosaic + Experiences list styles (works on top of style.css) -->
 <link rel="stylesheet" href="assets/works.css">
+<!-- Ribbon cursor: layering (text above the ribbon, buttons and images
+     below it) and the hidden system cursor. Does nothing unless the
+     script at the bottom of the page starts. -->
+<link rel="stylesheet" href="assets/ribbon-cursor.css">
 </head>
 <body>
 
@@ -242,7 +246,7 @@
   <p>© 2026 Sahil</p>
 </footer>
 
-<!-- The showreel player. This is the only JavaScript on the site. It
+<!-- The showreel player. It
      runs the custom controls and expands the reel to full width while
      it plays (dimming the rest of the page), reversing both on pause.
      See README.md → "The reel + CV row". -->
@@ -570,5 +574,9 @@
 <script src="assets/cases.js" defer></script>
 <script src="assets/logo-motion.js" defer></script>
 <script src="assets/tools-card.js" defer></script>
+<!-- Ribbon cursor: the mouse cursor becomes a glossy 3D ribbon. Desktop
+     only, and off for visitors who have "reduce motion" turned on. Its
+     settings are at the top of scripts/ribbon-cursor.js. -->
+<script type="module" src="scripts/ribbon-cursor.js"></script>
 </body>
 </html>

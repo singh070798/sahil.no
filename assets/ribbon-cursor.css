@@ -1,0 +1,94 @@
+/*
+  Ribbon cursor: styles and layering
+
+  Stacking order, bottom to top:
+     buttons, button-style links and images    z-index 5
+     the ribbon                                z-index 10  (set in ribbon-cursor.js, CONFIG.zIndex)
+     text and plain text links                 z-index 20
+
+  The ribbon never catches clicks (pointer-events: none), so everything underneath still works.
+  Everything here only applies once the script has started (html.ribbon-on), so if it doesn't run
+  (phones, tablets, "reduce motion", no WebGL) the site looks and behaves exactly as before.
+
+  All layering rules are wrapped in :where(), which gives them zero priority: any position or
+  z-index your own stylesheets already set always wins, so nothing in your layout moves.
+  To override a single element, add data-ribbon="above" or data-ribbon="below" to it.
+
+  The animated logo (.logo-motion), and anything wrapped around it (the homepage <h1>, the logo
+  link on case pages), is left completely alone: its layers are positioned relative to their
+  parents, and making a wrapper "position: relative" would move them.
+*/
+
+/* the ribbon canvas: full screen, fixed, ignores the mouse */
+.ribbon-cursor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+
+/* hide the system cursor: the ribbon is the cursor
+   (this one is deliberately stronger than the site's own cursor: pointer rules) */
+html.ribbon-on:not(.ribbon-off),
+html.ribbon-on:not(.ribbon-off) * {
+  cursor: none;
+}
+/* html.ribbon-off is set while the pointer is over the header band (CONFIG.normalCursorIn in
+   ribbon-cursor.js): there, none of these cursor rules apply and your own cursors are used */
+
+/* text and plain text links sit above the ribbon
+   (a link that holds an image or video is a card, and goes below instead) */
+:where(html.ribbon-on) :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, blockquote, figcaption, label, small, a:not(:has(img, video, picture, canvas)), [data-ribbon="above"]):where(:not(:has(.logo-motion), .logo-motion *)) {
+  position: relative;
+  z-index: 20;
+}
+
+/* buttons, cards (links holding an image or video) and images sit below it,
+   so the ribbon passes over them; a card's own title goes under with it */
+:where(html.ribbon-on) :where(img, picture, video, canvas:not(.ribbon-cursor), button, [role="button"], a:has(img, video, picture, canvas), [data-ribbon="below"]):where(:not(:has(.logo-motion), .logo-motion *)) {
+  position: relative;
+  z-index: 5;
+}
+
+/* no text or hand cursor anywhere: the ribbon is the only cursor (outside the header band,
+   form fields and playing films, where the normal cursor is used on purpose) */
+
+/* The Experiences section (.intro) has z-index 41 in style.css so it stays lit above the
+   dimming overlay (z-index 40) while the showreel plays. That would also lift the reel above
+   the ribbon, so while the reel is NOT playing, the section's own stacking level is released:
+   the reel then sits below the ribbon and the CV text above it, like everywhere else.
+   While it plays, the 41 is back exactly as before (the ribbon is hidden then anyway).
+   On pause, the release waits 0.4 s for the overlay to finish fading out. */
+html.ribbon-on body:not(.is-playing) .intro {
+  z-index: auto;
+  transition: z-index 0s linear 0.4s;
+  transition-behavior: allow-discrete;
+}
+
+/* fields you type in keep their normal cursor, so typing and selecting work as usual
+   (sliders, checkboxes and buttons don't: the ribbon is the cursor there too) */
+html.ribbon-on :is(input:not([type="range"], [type="button"], [type="submit"], [type="checkbox"], [type="radio"]), textarea, select, [contenteditable]) {
+  cursor: auto;
+}
+
+/* while a film plays: the ribbon fades out and the normal cursor comes back,
+   so it never sits on top of the film.
+   Homepage showreel: body.is-playing is set by the reel player.
+   Case pages: a .case-player that has started and isn't paused is playing. */
+html.ribbon-on body.is-playing .ribbon-cursor,
+html.ribbon-on body:has(.case-player.is-started:not(.is-paused)) .ribbon-cursor {
+  opacity: 0;
+}
+html.ribbon-on body.is-playing,
+html.ribbon-on body.is-playing *,
+html.ribbon-on body:has(.case-player.is-started:not(.is-paused)),
+html.ribbon-on body:has(.case-player.is-started:not(.is-paused)) * {
+  cursor: auto;
+}
+/* ...except where the case player itself hides the cursor once its controls fade out */
+html.ribbon-on body:has(.case-player.is-started:not(.is-paused)) .case-player.is-idle,
+html.ribbon-on body:has(.case-player.is-started:not(.is-paused)) .case-player.is-idle .case-player__video {
+  cursor: none;
+}

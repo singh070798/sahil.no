@@ -27,6 +27,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="../assets/style.css">
+<!-- Ribbon cursor: layering (text above the ribbon, buttons and images
+     below it) and the hidden system cursor. Does nothing unless the
+     script at the bottom of the page starts. -->
+<link rel="stylesheet" href="../assets/ribbon-cursor.css">
 
 <!-- Video player module (see the Case Page Builder tool). Self-
      contained: no other file needs to change for this to work. -->
@@ -185,5 +189,9 @@ document.querySelectorAll(".case-player").forEach(function(root){var video=root.
 </script>
 <script src="../assets/cases.js" defer></script>
 <script src="../assets/logo-motion.js" defer></script>
+<!-- Ribbon cursor: the mouse cursor becomes a glossy 3D ribbon. Desktop
+     only, and off for visitors who have "reduce motion" turned on. Its
+     settings are at the top of scripts/ribbon-cursor.js. -->
+<script type="module" src="../scripts/ribbon-cursor.js"></script>
 </body>
 </html>
