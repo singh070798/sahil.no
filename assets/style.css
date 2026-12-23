@@ -44,7 +44,8 @@
   /* ---- one accent only — a light tint of Signal Blue for text on the
      deeper teal (6.22:1). Inside cards, --accent switches back to
      full-strength Signal Blue. old #a5b9f3 ---- */
-  --accent: #f4d58d;
+  --highlight: #f4d58d;       /* the yellow itself, the same on every background */
+  --accent: var(--highlight);
 
   /* ---- type ----
      Display/label face: a condensed grotesque, matched to the
@@ -539,6 +540,13 @@ a { color: inherit; text-decoration: none; }
   .cue:hover,
   .cue:focus-visible {
     color: var(--accent);
+  }
+
+  /* the landing screen's lighter band has its own --accent (light blue),
+     but the link there turns yellow like the others */
+  .stage .cue:hover,
+  .stage .cue:focus-visible {
+    color: var(--highlight);
   }
 
   .cue--down {
@@ -1468,6 +1476,71 @@ body.is-playing .cinema-overlay {
 .btn--ghost:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------
+   Buttons — small and solid, the same look as the "View case" label on
+   the case cards. Used under Experiences and on the 404 page:
+     .cta .cta--primary    filled, for the main action
+     .cta .cta--secondary  outlined, for the one next to it
+   Both turn yellow (--accent) on hover. They're made for the teal
+   backgrounds, and take their colors from the --ink tiers there.
+   (.btn above is separate: the pages in tool/ use it.)
+   --------------------------------------------------------------------- */
+/* Button text is all caps, but fonts reserve room below the baseline
+   for descenders (g, p, y) that caps never use, so plain padding leaves
+   caps sitting too high. Browsers with text-box (Chrome/Edge 133+,
+   Safari 18.2+) trim the text to exactly cap height and center it;
+   older ones get a little more padding on top than bottom
+   (--cta-nudge: bigger moves the text down). */
+.cta {
+  --cta-nudge: 0.06em;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1;
+  text-align: center;
+  padding: calc(0.66em + var(--cta-nudge)) 0.9em calc(0.66em - var(--cta-nudge));
+  /* both kinds have a border, so they're exactly the same height */
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) / 2);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .cta {
+    text-box: trim-both cap alphabetic;
+    padding: 0.82em 0.9em;
+  }
+}
+
+.cta--primary {
+  background: var(--ink);
+  color: var(--bg-deep);
+}
+
+.cta--primary:hover,
+.cta--primary:focus-visible {
+  background: var(--accent);
+}
+
+.cta--secondary {
+  border-color: var(--ink-faint);
+  color: var(--ink);
+}
+
+.cta--secondary:hover,
+.cta--secondary:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 /* ---------------------------------------------------------------------

@@ -150,7 +150,7 @@ html:not(.is-jumping) .work:hover .work__title,
    Experiences — the CV list beside the showreel
    Same idea as the case grid: no white card, text straight on the teal,
    and far fewer styles — one size for every row, two shades of ink,
-   quiet group labels, and plain text links instead of two buttons.
+   and two buttons under the list.
    Only restyles the existing markup in index.html; nothing to change
    there.
    ===================================================================== */
@@ -218,38 +218,7 @@ html:not(.is-jumping) .work:hover .work__title,
   white-space: nowrap;
 }
 
-/* Contact / Full resume — text links instead of buttons */
-.intro__cv .cv__actions {
-  gap: 0.5rem 1.75rem;
-}
+/* the first row sits level with the top of the showreel */
+.intro__cv .cv__list li:first-child { padding-top: 0; }
 
-.intro__cv .cv__actions .btn,
-.intro__cv .cv__actions .btn--primary,
-.intro__cv .cv__actions .btn--ghost {
-  background: none;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  text-box: normal;
-  line-height: 1.4;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.intro__cv .cv__actions .btn::after {
-  content: "\2192";
-  display: inline-block;
-  margin-left: 0.4em;
-  transition: transform 0.2s ease;
-}
-
-.intro__cv .cv__actions .btn:hover,
-.intro__cv .cv__actions .btn:focus-visible {
-  background: none;
-  color: var(--accent);
-}
-
-.intro__cv .cv__actions .btn:hover::after,
-.intro__cv .cv__actions .btn:focus-visible::after {
-  transform: translateX(3px);
-}
+/* The two buttons under the list are .cta in style.css. */

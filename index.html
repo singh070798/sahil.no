@@ -129,7 +129,7 @@
 
   <a class="cue cue--top" href="#start">Back to top <span aria-hidden="true">↑</span></a>
 
-  <h2 class="intro__eyebrow">Experiences</h2>
+  <h2 class="intro__eyebrow" id="cv-title">Experiences</h2>
 
   <div class="intro__row">
 
@@ -169,12 +169,10 @@
     </div>
 
     <div class="intro__cv">
-      <!-- Two groups, matching the CV: full-time work first, then
-           freelance. Each row: role and years on one line, the
-           organisation under it. To add a role, copy an <li> into the
-           right group. -->
-      <h3 class="cv__group" id="cv-work">Work</h3>
-      <ul class="cv__list" aria-labelledby="cv-work">
+      <!-- One list, newest first. Each row: role and years on one line,
+           the organisation under it. Freelance roles say so in the role
+           itself. To add a role, copy an <li>. -->
+      <ul class="cv__list" aria-labelledby="cv-title">
         <li>
           <span class="cv__role">Motion Designer</span>
           <span class="cv__years">2023 — Present</span>
@@ -185,24 +183,21 @@
           <span class="cv__years">2020 — 2023</span>
           <span class="cv__org">TBWA</span>
         </li>
-      </ul>
-
-      <h3 class="cv__group" id="cv-freelance">Freelance</h3>
-      <ul class="cv__list" aria-labelledby="cv-freelance">
         <li>
-          <span class="cv__role">Content Producer</span>
+          <span class="cv__role">Freelance Content Producer</span>
           <span class="cv__years">2014 — 2020</span>
           <span class="cv__org">Hagecrew · UKM Norge</span>
         </li>
         <li>
-          <span class="cv__role">Film Producer</span>
+          <span class="cv__role">Freelance Film Producer</span>
           <span class="cv__years">2015 — 2019</span>
           <span class="cv__org">Rockslo · Bydel St. Hanshaugen</span>
         </li>
       </ul>
       <div class="cv__actions">
-        <a class="btn btn--primary" href="mailto:hello@sahil.no">Contact</a>
-        <a class="btn btn--ghost" href="files/Sahil_Singh_CV_2026.pdf" download>Full Resume</a>
+        <!-- data-ribbon="below": the ribbon cursor passes over them -->
+        <a class="cta cta--primary" href="files/Sahil_Singh_CV_2026.pdf" download data-ribbon="below">Full Resume</a>
+        <a class="cta cta--secondary" href="mailto:hello@sahil.no" data-ribbon="below">Contact</a>
       </div>
     </div>
 

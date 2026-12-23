@@ -12,6 +12,7 @@
 
   In the top header band (.stage) the normal cursor is used, so the ribbon doesn't compete with
   the logo: it reels into the pointer when you move up there, and spools out again below it.
+  The same happens over the buttons (.cta).
   It also retracts into the pointer when the mouse leaves the window.
 
   It only runs on devices with a mouse, and not for people who have "reduce motion" turned on.
@@ -35,7 +36,7 @@ const CONFIG = Object.assign({
   ends: 'straight',   // 'straight' or 'rounded'
   ease: 'out',        // reel-in easing: 'out', 'inout', 'back' or 'elastic'
   zIndex: 10,         // stacking order of the ribbon (see ribbon-cursor.css)
-  normalCursorIn: '.stage',  // areas where the normal cursor is used instead (the top header band); '' = nowhere
+  normalCursorIn: '.stage, .cta',  // where the normal cursor is used instead (the top header band, and the buttons, so their text stays readable); '' = nowhere
   exitTime: 6,        // tenths of a second for the ribbon to retract when it switches off
   threeUrl: 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'
 }, window.RibbonCursorConfig || {});

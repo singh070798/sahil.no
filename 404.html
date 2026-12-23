@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found — Sahil Singh</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#286a6d">
+<!-- GitHub Pages shows this file for any address that doesn't exist, at
+     any depth (/typo, /cases/typo), so every path here starts with "/". -->
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32-light.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<!-- the case cards, same file as the homepage -->
+<link rel="stylesheet" href="/assets/works.css">
+<link rel="stylesheet" href="/assets/ribbon-cursor.css">
+<style>
+/* The cards, type and colours come from style.css and works.css,
+   so changes there show up here too. This only adds the corridor. */
+html:has(.lost) { background: var(--bg); overflow: hidden; overscroll-behavior: none; }
+.lost {
+  /* text colours for the lighter teal, as .stage in style.css; the yellow
+     highlight (--accent) is the one from the homepage */
+  --ink: #f5f2ec;
+  --ink-dim: #e8e5e1;
+  --ink-faint: #e0ddd8;
+  --horizon: 48%;    /* height of the corridor's centre line */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ---- the corridor ---- */
+.lost__room {
+  position: absolute;
+  inset: 0;
+  z-index: 5;            /* the ribbon cursor (10) passes over the cards */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  touch-action: none;    /* a finger drags the view around */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lost__room li { position: static; }
+.lost .work {
+  position: absolute;
+  left: 50%;
+  top: var(--horizon);
+  padding-bottom: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  /* Cards are drawn --q times larger and scaled back down, so they stay
+     sharp up close. The sizes are the ones in works.css, times --q. */
+  --radius: calc(10px * var(--q, 1));
+  --text-label: calc(0.875rem * var(--q, 1));
+  -webkit-user-drag: none;
+}
+.lost .work__media {
+  -webkit-mask-image: none;          /* not needed here, and heavy on moving films */
+  outline: 1px solid transparent;    /* smooths the slanted edges */
+}
+.lost .work__title { font-size: calc(1.375rem * var(--q, 1)); }
+.lost .work__cap { padding-top: calc(0.9rem * var(--q, 1)); gap: calc(0.25rem * var(--q, 1)) calc(1rem * var(--q, 1)); }
+.lost .work__view {
+  left: calc(1rem * var(--q, 1));
+  bottom: calc(1rem * var(--q, 1));
+  padding: calc(0.4rem * var(--q, 1)) calc(0.65rem * var(--q, 1));
+}
+.lost .work__media :is(img, video) { pointer-events: none; }
+.lost .work__media video { opacity: 0; transition: opacity 0.25s, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.lost .work__media video.is-on { opacity: 1; }
+
+/* ---- the message at the end of the corridor ----
+   Two layers of the same size that move as one: the text sits above the
+   ribbon cursor (z-index 10) and the button below it, as on the rest of
+   the site. */
+.lost__msg,
+.lost__go {
+  position: absolute;
+  left: 50%;
+  top: var(--horizon);
+  width: 11.5rem;
+  height: 10.5rem;
+  margin: -5.25rem 0 0 -5.75rem;
+  text-align: center;
+  pointer-events: none;
+}
+.lost__msg { z-index: 20; }
+.lost__go { z-index: 6; display: grid; place-items: end center; }
+.lost__msg h1 {
+  margin: 0;
+  font: 600 4rem/1 var(--font-body);       /* like the case titles */
+  letter-spacing: -0.02em;
+}
+.lost__msg p {
+  margin: 0.5rem 0 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.4;
+  color: var(--ink-dim);
+}
+/* the button is .cta .cta--primary in style.css */
+.lost .cta {
+  position: static;      /* stay in the lower layer */
+  pointer-events: auto;
+}
+</style>
+</head>
+<body class="lost">
+
+<main>
+  <div class="lost__msg">
+    <h1>404</h1>
+    <p>This page doesn’t exist, or it has moved.</p>
+  </div>
+  <div class="lost__go"><a class="cta cta--primary" href="/">Go home</a></div>
+  <!-- filled from cases/manifest.json, so it always matches the homepage -->
+  <ul class="lost__room" aria-label="Selected works"></ul>
+</main>
+
+<script>
+/* The corridor: your cases drift past on both sides, playing, and never
+   stop. Each card is a normal link to its case.
+
+   Computer: cards hang on the left and right wall. Moving the mouse turns
+   the view, scrolling walks along.
+   Phone (any upright screen): the corridor is turned on its side, so cards
+   pass above and below the message at nearly full width. Swiping pulls
+   them along. Set "phone: false" to use the side walls there too.
+
+   Films are the same files as on the homepage. Only a few cards are in
+   view at a time, and only those play; the rest wait their turn. To show
+   more or fewer at once, change "gap" below. */
+(function () {
+  var SET = {
+    speed: 90,      // how fast the cards drift by
+    turn: 78,       // how far the mouse can turn the view, in degrees
+    phone: true     // the turned corridor on upright screens
+  };
+  // wall: distance from the middle to each side. gap: between two cards on
+  // the same side (bigger = fewer cards at once). ahead: how far off they
+  // appear. past: how far behind the visitor they disappear. fade: how long
+  // they take to appear. size: a square card is this wide. ratio: one shape
+  // for all cards. tilt: how far they lean.
+  var WIDE = { wall: 540, gap: 760, ahead: 2300, past: 700, fade: 500, size: 320 };
+  var TALL = { wall: 330, gap: 600, ahead: 1500, past: 0, fade: 300, size: 245, ratio: 1.5, tilt: 72 };
+
+  var room = document.querySelector('.lost__room');
+  var layers = [document.querySelector('.lost__msg'), document.querySelector('.lost__go')];
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname);
+  var RAD = Math.PI / 180;
+
+  var cards = [], slots = 6, loop = 1;
+  var L = WIDE, tall = false;
+  var P = 1000, k = 1, q = 1;          // viewing distance, overall scale, and drawing sharpness
+  var yaw = 0, pitch = 0, yawTo = 0, pitchTo = 0;
+  var walk = 0, push = 0;
+  var drag = null, dragged = false;
+  var mouse = null, under = null, pressed = null;
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function mod(v, n) { return ((v % n) + n) % n; }
+
+  function resize() {
+    tall = SET.phone && innerWidth < innerHeight * 0.85;
+    L = tall ? TALL : WIDE;
+    P = tall ? innerHeight * 0.6 : clamp(Math.min(innerWidth * 0.7, innerHeight * 1.1), 480, 1400);
+    k = P / 1000;
+    q = tall ? 1.5 : clamp(P / 480, 1.5, 3);
+    room.style.setProperty('--q', q);
+    loop = slots * L.gap;
+    if (tall) yaw = yawTo = 0;
+    cards.forEach(shape);
+  }
+
+  // same area for every card, whatever the shape of its film
+  function shape(c) {
+    if (!c.ratio) return;
+    var r = Math.sqrt(L.ratio || c.ratio);
+    c.w = Math.round(L.size * r); c.h = Math.round(L.size / r);
+    c.a.style.width = c.w * q + 'px';
+    c.media.style.aspectRatio = c.w + ' / ' + c.h;
+    c.a.style.transformOrigin = c.w * q / 2 + 'px ' + c.h * q / 2 + 'px';   // the middle of the film
+    c.a.style.margin = -c.h * q / 2 + 'px 0 0 ' + -c.w * q / 2 + 'px';
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  /* One card: the same markup, title and category as the homepage grid
+     (tileHTML in assets/cases.js), so works.css styles it identically. */
+  function add(entry, i, copy) {
+    var m = entry.media || {};
+    var src = m.type === 'image' ? m.src : m.poster;
+    if (!src) return;
+    var parts = String(entry.title || '').split(/\s+[—–-]\s+/);
+    var client = entry.client || parts[0];
+    var project = entry.client ? entry.project : parts.slice(1).join(' — ');
+    var name = client + (project ? ' — ' + project : '');
+    var kind = entry.kind || (entry.tags || []).slice(0, 2).join(' · ');
+
+    var li = el('li'), a = el('a', 'work'), media = el('div', 'work__media'), cap = el('div', 'work__cap');
+    a.href = '/cases/' + (LOCAL ? entry.file : entry.file.replace(/\.html$/, ''));
+    a.draggable = false;
+    if (copy) { li.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+    var img = new Image();
+    img.alt = '';        // the title is right below it
+    img.decoding = 'async';
+    var view = el('span', 'work__view', 'View case →');
+    view.setAttribute('aria-hidden', 'true');
+    media.append(img, view);
+    cap.append(el('h2', 'work__title', name));
+    if (kind) cap.append(el('span', 'work__kind', kind));
+    a.append(media, cap);
+    li.append(a);
+    room.append(li);
+
+    var side = i % 2 ? 1 : -1;
+    var c = { a: a, media: media, side: side, video: null, playing: false,
+      film: m.type === 'video' && m.src ? '/' + m.src.replace(/^\//, '') : null,
+      slot: Math.floor(i / 2) + (side > 0 ? 0.5 : 0),
+      off: [0, 12, -18, 6, -8, 16, -12][i % 7], ratio: 0, w: 0, h: 0, show: 0 };
+    img.onload = function () { c.ratio = img.naturalWidth / img.naturalHeight; shape(c); };
+    img.src = '/' + src.replace(/^\//, '');
+    a.addEventListener('focus', function () { if (a.matches(':focus-visible')) lookAt(c); });
+    cards.push(c);
+  }
+
+  /* films play whenever their card is in view, and rest when it isn't */
+  function film(c, on) {
+    if (!c.film || calm || c.playing === on) return;
+    c.playing = on;
+    if (!on) { if (c.video) c.video.pause(); return; }
+    if (!c.video) {
+      var v = c.video = document.createElement('video');
+      v.muted = v.loop = v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('playing', function () { v.classList.add('is-on'); });
+      v.src = c.film;
+      c.media.insertBefore(v, c.media.lastChild);
+    }
+    play(c.video);
+  }
+  function play(v) { var p = v.play(); if (p) p.catch(function () {}); }
+  // phones in low power mode only start films after a touch
+  addEventListener('pointerup', function () {
+    cards.forEach(function (c) { if (c.playing && c.video && c.video.paused) play(c.video); });
+  });
+
+  /* keyboard: bring the focused case in front of the visitor */
+  function lookAt(c) {
+    walk = mod(L.ahead - (tall ? 620 : 560) - c.slot * L.gap, loop);
+    push = 0;
+    yawTo = tall ? 0 : c.side * 40;
+    pitchTo = 0;
+  }
+
+  function draw(dt) {
+    var cy = Math.cos(yaw * RAD), sy = Math.sin(yaw * RAD);
+    var eye = 'perspective(' + P + 'px) translateZ(' + P + 'px) rotateX(' + pitch + 'deg) rotateY(' + yaw + 'deg) ';
+    cards.forEach(function (c) {
+      if (!c.w) return;
+      // z: 0 is the visitor, negative is ahead, positive is behind
+      var z = mod(c.slot * L.gap + walk, loop) - L.ahead;
+      var x, y, turn, d1, d2;
+      if (tall) {
+        x = c.off; y = c.side * L.wall - 14;
+        turn = 'rotateX(' + c.side * L.tilt + 'deg)';
+        d1 = d2 = -z - (c.h / 2 + 40) * Math.sin(L.tilt * RAD);
+      } else {
+        x = c.side * L.wall; y = c.off;
+        turn = 'rotateY(' + -c.side * 90 + 'deg)';
+        // is either end of the card in front of the eye?
+        d1 = -(z - c.w / 2) * cy + x * sy; d2 = -(z + c.w / 2) * cy + x * sy;
+      }
+      var o = clamp((z + L.ahead) / L.fade, 0, 1) * clamp((L.past - z) / 300, 0, 1) * c.show;
+      var ready = Math.min(d1, d2) * k > 12 && z < L.past;
+      if (c.show < 1) c.show = Math.min(1, c.show + dt * 2);
+      c.a.style.visibility = ready ? 'visible' : 'hidden';
+      // roughly on screen? (sideways angle to the card's nearest end)
+      var side = tall ? 0 : Math.min(Math.abs((x * cy + (z - c.w / 2) * sy) / d1), Math.abs((x * cy + (z + c.w / 2) * sy) / d2));
+      film(c, ready && o > 0.02 && side * P < innerWidth / 2 + 200);
+      if (!ready) return;
+      c.a.style.opacity = o.toFixed(3);
+      c.a.style.pointerEvents = o > 0.4 ? '' : 'none';
+      c.a.style.transform = eye + 'scale3d(' + k + ',' + k + ',' + k + ') translate3d(' + x + 'px,' + y + 'px,' + z.toFixed(1) + 'px) ' + turn + ' scale(' + 1 / q + ')';
+    });
+    var ahead = cy > 0.2;
+    layers.forEach(function (m) {
+      m.style.visibility = ahead ? '' : 'hidden';
+      if (ahead) m.style.transform = eye + 'translateZ(' + -P + 'px)';
+    });
+  }
+
+  /* which card is the mouse on? The cards move, so this is checked every
+     frame as well as when the mouse moves. */
+  function aim() {
+    var a = mouse && document.elementFromPoint(mouse.x, mouse.y);
+    a = a && a.closest('.work');
+    if (a) under = { a: a, t: performance.now() };
+  }
+
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min(0.05, (t - last) / 1000 || 0);
+    last = t;
+    // someone tabbing through with the keyboard keeps the focused case in view
+    var tabbing = room.querySelector('.work:focus-visible');
+    if (!calm && !tabbing && !(drag && tall)) walk += SET.speed * (tall ? 0.8 : 1) * dt;
+    walk += push * dt;
+    push *= Math.exp(-dt * 3);
+    var ease = 1 - Math.exp(-dt * (drag ? 14 : 3.2));
+    yaw += (yawTo - yaw) * ease;
+    pitch += (pitchTo - pitch) * ease;
+    draw(dt);
+    aim();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- looking around and swiping ---- */
+  addEventListener('pointermove', function (e) {
+    if (drag && e.pointerId === drag.id) {
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 8) dragged = true;
+      if (tall) {
+        // the card under the finger follows it: away from the middle is forward
+        var step = (e.clientY - drag.y1) * drag.dir * 1.6, ms = Math.max(1, e.timeStamp - drag.t1);
+        walk += step;
+        drag.v = drag.v * 0.6 + step / ms * 1000 * 0.4;
+        drag.y1 = e.clientY; drag.t1 = e.timeStamp;
+        yawTo = clamp(-dx * 0.04, -8, 8);
+      } else {
+        yawTo = clamp(drag.yaw - dx * 0.22, -100, 100);
+        pitchTo = clamp(drag.pitch + dy * 0.05, -8, 8);
+      }
+      return;
+    }
+    if (e.pointerType !== 'mouse') return;
+    mouse = { x: e.clientX, y: e.clientY };
+    aim();
+    if (calm) return;
+    // a calm zone in the middle, so "Go home" stays put
+    var nx = e.clientX / innerWidth * 2 - 1, ny = e.clientY / innerHeight * 2 - 1;
+    var n = clamp((Math.abs(nx) - 0.14) / 0.86, 0, 1);
+    yawTo = (nx < 0 ? -1 : 1) * (tall ? 8 : SET.turn) * Math.pow(n, 1.25);
+    pitchTo = -ny * 3;
+  }, { passive: true });
+  room.addEventListener('pointerdown', function (e) {
+    dragged = false;
+    pressed = e.target.closest('.work');
+    if (e.pointerType === 'mouse' && !calm) return;
+    push = 0;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yawTo, pitch: pitchTo,
+      y1: e.clientY, t1: e.timeStamp, v: 0, dir: e.clientY < innerHeight * 0.48 ? -1 : 1 };
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (tall) { push = e.timeStamp - drag.t1 < 80 ? clamp(drag.v, -2600, 2600) : 0; yawTo = 0; }
+    drag = null;
+  }
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  room.addEventListener('click', function (e) {
+    if (dragged) { e.preventDefault(); dragged = false; return; }   // the end of a swipe isn't a click
+    // the cards never stop, so a click still counts if the card slipped away
+    // during it, or just before it
+    if (e.target.closest('.work')) return;
+    var a = pressed || (under && performance.now() - under.t < 350 && under.a);
+    if (a) a.click();
+  });
+  document.documentElement.addEventListener('mouseleave', function () {
+    mouse = null;
+    if (!calm) yawTo = pitchTo = 0;
+  });
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey) return;
+    push = clamp(push + (e.deltaY || e.deltaX) * (e.deltaMode ? 60 : 3), -2600, 2600);
+  }, { passive: true });
+  addEventListener('resize', resize);
+
+  fetch('/cases/manifest.json')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (list) {
+      if (!list.length) return;
+      // at least six per side, in even pairs; short lists repeat
+      var n = Math.max(12, list.length);
+      if (n % 2) n++;
+      for (var i = 0; i < n; i++) add(list[i % list.length], i, i >= list.length);
+      slots = n / 2;
+      resize();
+      requestAnimationFrame(frame);
+    })
+    .catch(function () { /* no list: the message and link still work */ });
+})();
+</script>
+<!-- Ribbon cursor (see scripts/ribbon-cursor.js) -->
+<script type="module" src="/scripts/ribbon-cursor.js"></script>
+</body>
+</html>

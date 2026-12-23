@@ -2,7 +2,8 @@
   "site": "https://sahil.no",
   "defaultImage": "images/og-image-ss02.jpg",
   "exclude": [
-    "cases/template.html"
+    "cases/template.html",
+    "404.html"
   ],
   "pages": {
     "/": {
