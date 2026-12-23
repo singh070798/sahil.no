@@ -20,10 +20,10 @@ import re
 import shutil
 import sys
 
-SKIP_DIRS = {".git", ".github", "scripts", "_site", "node_modules"}
+SKIP_DIRS = {".git", ".github", "_site", "node_modules"}
 SKIP_FILES = {"seo.json"}
-# system files that end up in folders on Windows and Mac; never published
-SKIP_ANYWHERE = {"desktop.ini", "Thumbs.db", ".DS_Store"}
+# system files from Windows and Mac, and this script itself; never published
+SKIP_ANYWHERE = {"desktop.ini", "Thumbs.db", ".DS_Store", "apply_seo.py"}
 
 warnings = []
 
